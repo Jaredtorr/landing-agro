@@ -1,0 +1,2346 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgroOptiGen-Maíz | Optimización Inteligente de Cultivo</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Mono:wght@300;400;500&family=Fraunces:wght@300;400;600&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --verde-campo: #2D5016;
+            --verde-brote: #5C8A1E;
+            --verde-claro: #8FB83A;
+            --amarillo-maiz: #F4C430;
+            --amarillo-dorado: #E8A110;
+            --tierra: #6B3F1F;
+            --tierra-clara: #A0622A;
+            --crema: #F5EDD6;
+            --crema-oscura: #E8D9B8;
+            --negro: #0E1208;
+            --blanco: #FAFAF5;
+            --gris-verde: #3A4A28;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--negro);
+            color: var(--crema);
+            font-family: \'DM Mono\', monospace;
+            overflow-x: hidden;
+        }
+
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.2rem 3rem;
+            border-bottom: 1px solid rgba(244, 196, 48, 0.15);
+            background: rgba(14, 18, 8, 0.85);
+            backdrop-filter: blur(12px);
+        }
+
+        .nav-logo {
+            font-family: \'Playfair Display\', serif;
+            font-size: 1.1rem;
+            font-weight: 900;
+            color: var(--amarillo-maiz);
+            letter-spacing: 0.02em;
+        }
+
+        .nav-logo span {
+            color: var(--verde-claro);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2.5rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            font-size: 0.72rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--crema-oscura);
+            text-decoration: none;
+            transition: color 0.25s;
+        }
+
+        .nav-links a:hover {
+            color: var(--amarillo-maiz);
+        }
+
+        .nav-cta {
+            background: var(--amarillo-maiz);
+            color: var(--negro);
+            padding: 0.5rem 1.4rem;
+            border: none;
+            border-radius: 2px;
+            font-family: \'DM Mono\', monospace;
+            font-size: 0.72rem;
+            font-weight: 500;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: background 0.25s, transform 0.15s;
+        }
+
+        .nav-cta:hover {
+            background: var(--amarillo-dorado);
+            transform: translateY(-1px);
+        }
+
+        .hero {
+            min-height: 100vh;
+            padding: 8rem 3rem 4rem;
+            position: relative;
+            overflow: hidden;
+            background:
+                linear-gradient(180deg, rgba(14, 18, 8, 0.55) 0%, rgba(14, 18, 8, 0.78) 60%, var(--negro) 100%),
+                url(\'data:image/png;base64,''' + b64 + '''\') center/cover no-repeat;
+        }
+
+        .hero-grid-bg {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(244, 196, 48, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(244, 196, 48, 0.04) 1px, transparent 1px);
+            background-size: 48px 48px;
+            pointer-events: none;
+        }
+
+        .hero-inner {
+            position: relative;
+            z-index: 2;
+            max-width: 700px;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.68rem;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--amarillo-maiz);
+            margin-bottom: 1.5rem;
+        }
+
+        .hero-badge::before {
+            content: \'★\';
+            font-size: 0.65rem;
+        }
+
+        .hero-title {
+            font-family: \'Playfair Display\', serif;
+            font-size: clamp(2.6rem, 5vw, 4rem);
+            font-weight: 900;
+            line-height: 1.08;
+            color: var(--blanco);
+            margin-bottom: 1.2rem;
+        }
+
+        .hero-title em {
+            font-style: normal;
+            color: var(--verde-claro);
+        }
+
+        .hero-sub {
+            font-family: \'Fraunces\', serif;
+            font-weight: 300;
+            font-size: 1rem;
+            color: var(--crema-oscura);
+            line-height: 1.7;
+            max-width: 500px;
+            margin-bottom: 2rem;
+        }
+
+        .hero-btns {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 2.5rem;
+        }
+
+        .btn-primary {
+            background: var(--amarillo-maiz);
+            color: var(--negro);
+            padding: 0.8rem 1.8rem;
+            border: none;
+            border-radius: 2px;
+            font-family: \'DM Mono\', monospace;
+            font-size: 0.78rem;
+            font-weight: 500;
+            letter-spacing: 0.06em;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            text-decoration: none;
+            transition: opacity 0.2s, transform 0.2s;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.88;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--blanco);
+            padding: 0.8rem 1.8rem;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 2px;
+            font-family: \'DM Mono\', monospace;
+            font-size: 0.78rem;
+            letter-spacing: 0.06em;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: border-color 0.2s;
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--verde-claro);
+        }
+
+        .hero-float-row {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+        }
+
+        .hf-card {
+            background: rgba(14, 18, 8, 0.88);
+            border: 1px solid rgba(244, 196, 48, 0.18);
+            border-radius: 6px;
+            padding: 1rem 1.3rem;
+            min-width: 150px;
+            backdrop-filter: blur(10px);
+        }
+
+        .hf-label {
+            font-size: 0.6rem;
+            color: var(--crema-oscura);
+            margin-bottom: 0.3rem;
+            letter-spacing: 0.06em;
+        }
+
+        .hf-val {
+            font-family: \'Playfair Display\', serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--blanco);
+            line-height: 1;
+        }
+
+        .hf-sub {
+            font-size: 0.6rem;
+            margin-top: 0.25rem;
+        }
+
+        .hero-metrics-bar {
+            display: flex;
+            flex-wrap: wrap;
+            background: rgba(14, 18, 8, 0.7);
+            border: 1px solid rgba(244, 196, 48, 0.12);
+            border-radius: 4px;
+            overflow: hidden;
+            max-width: 680px;
+        }
+
+        .hm-item {
+            flex: 1;
+            min-width: 130px;
+            padding: 1.1rem 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            border-right: 1px solid rgba(244, 196, 48, 0.1);
+        }
+
+        .hm-item:last-child {
+            border-right: none;
+        }
+
+        .hm-icon {
+            font-size: 1.4rem;
+            flex-shrink: 0;
+        }
+
+        .hm-val {
+            font-family: \'Playfair Display\', serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--blanco);
+        }
+
+        .hm-lbl {
+            font-size: 0.58rem;
+            color: var(--crema-oscura);
+            margin-top: 0.15rem;
+        }
+
+        section {
+            padding: 6rem 3rem;
+        }
+
+        .section-eyebrow {
+            font-size: 0.65rem;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--verde-claro);
+            text-align: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .section-title {
+            font-family: \'Playfair Display\', serif;
+            font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+            font-weight: 700;
+            line-height: 1.15;
+            color: var(--blanco);
+            text-align: center;
+            margin-bottom: 0.8rem;
+        }
+
+        .section-title em {
+            font-style: normal;
+            color: var(--amarillo-maiz);
+            text-decoration: underline;
+            text-decoration-color: var(--verde-claro);
+            text-underline-offset: 4px;
+        }
+
+        .section-title .hl {
+            color: var(--verde-claro);
+        }
+
+        .section-sub {
+            font-family: \'Fraunces\', serif;
+            font-weight: 300;
+            font-size: 0.95rem;
+            color: rgba(245, 237, 214, 0.65);
+            line-height: 1.7;
+            text-align: center;
+            max-width: 540px;
+            margin: 0 auto 3rem;
+        }
+
+        .tech-section {
+            background: var(--negro);
+        }
+
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.2rem;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .tech-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 6px;
+            padding: 1.6rem 1.3rem;
+            transition: border-color 0.3s, transform 0.3s;
+        }
+
+        .tech-card:hover {
+            border-color: rgba(143, 184, 58, 0.3);
+            transform: translateY(-3px);
+        }
+
+        .tech-card-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+        }
+
+        .tc-blue {
+            background: rgba(100, 160, 220, 0.15);
+            border: 1px solid rgba(100, 160, 220, 0.3);
+        }
+
+        .tc-green {
+            background: rgba(92, 138, 30, 0.2);
+            border: 1px solid rgba(92, 138, 30, 0.4);
+        }
+
+        .tc-yellow {
+            background: rgba(244, 196, 48, 0.15);
+            border: 1px solid rgba(244, 196, 48, 0.35);
+        }
+
+        .tc-purple {
+            background: rgba(160, 100, 220, 0.15);
+            border: 1px solid rgba(160, 100, 220, 0.3);
+        }
+
+        .tech-card-name {
+            font-family: \'Playfair Display\', serif;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--blanco);
+            margin-bottom: 0.5rem;
+        }
+
+        .tech-card-desc {
+            font-size: 0.73rem;
+            color: rgba(245, 237, 214, 0.55);
+            line-height: 1.65;
+        }
+
+        .ventajas-band {
+            padding: 5rem 3rem;
+            background: rgba(255, 255, 255, 0.01);
+            border-top: 1px solid rgba(255, 255, 255, 0.04);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .ventajas-inner {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .ventajas-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+        }
+
+        .ventaja-item {
+            text-align: center;
+            padding: 1.5rem 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .ventaja-icon {
+            font-size: 1.6rem;
+            margin-bottom: 0.6rem;
+        }
+
+        .ventaja-val {
+            font-family: \'Playfair Display\', serif;
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--amarillo-maiz);
+            line-height: 1;
+        }
+
+        .ventaja-lbl {
+            font-size: 0.63rem;
+            color: rgba(245, 237, 214, 0.45);
+            margin-top: 0.4rem;
+            letter-spacing: 0.06em;
+        }
+
+        .dashboard-section {
+            background: rgba(14, 18, 8, 0.5);
+        }
+
+        .dashboard-inner {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .dashboard-header {
+            max-width: 480px;
+            margin-bottom: 2.5rem;
+        }
+
+        .dashboard-header .section-eyebrow {
+            text-align: left;
+        }
+
+        .dashboard-header h2 {
+            font-family: \'Playfair Display\', serif;
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--blanco);
+            line-height: 1.2;
+            margin-bottom: 0.8rem;
+        }
+
+        .dashboard-header h2 em {
+            font-style: normal;
+            color: var(--amarillo-maiz);
+        }
+
+        .dashboard-header p {
+            font-family: \'Fraunces\', serif;
+            font-weight: 300;
+            font-size: 0.9rem;
+            color: var(--crema-oscura);
+            line-height: 1.65;
+            margin-bottom: 1.2rem;
+        }
+
+        .dashboard-features {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .dashboard-features li {
+            font-size: 0.73rem;
+            color: rgba(245, 237, 214, 0.65);
+            padding-left: 1.2rem;
+            position: relative;
+        }
+
+        .dashboard-features li::before {
+            content: \'●\';
+            position: absolute;
+            left: 0;
+            color: var(--verde-claro);
+            font-size: 0.5rem;
+            top: 4px;
+        }
+
+        .btn-dashboard {
+            background: rgba(92, 138, 30, 0.2);
+            color: var(--verde-claro);
+            padding: 0.65rem 1.4rem;
+            border: 1px solid rgba(92, 138, 30, 0.4);
+            border-radius: 2px;
+            font-family: \'DM Mono\', monospace;
+            font-size: 0.72rem;
+            letter-spacing: 0.06em;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            text-decoration: none;
+            transition: background 0.2s;
+        }
+
+        .btn-dashboard:hover {
+            background: rgba(92, 138, 30, 0.35);
+        }
+
+        .db-mockup {
+            background: rgba(10, 16, 6, 0.95);
+            border: 1px solid rgba(143, 184, 58, 0.2);
+            border-radius: 8px;
+            padding: 1.5rem;
+            overflow: hidden;
+        }
+
+        .db-top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .db-brand {
+            font-family: \'Playfair Display\', serif;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--amarillo-maiz);
+        }
+
+        .db-brand span {
+            color: var(--verde-claro);
+        }
+
+        .db-user {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.65rem;
+            color: var(--crema-oscura);
+        }
+
+        .db-avatar {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--verde-brote);
+            font-size: 0.58rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--negro);
+            font-weight: 700;
+        }
+
+        .db-layout {
+            display: grid;
+            grid-template-columns: 150px 1fr;
+            gap: 1.2rem;
+        }
+
+        .db-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .db-nav-item {
+            font-size: 0.63rem;
+            padding: 0.42rem 0.7rem;
+            border-radius: 3px;
+            color: rgba(245, 237, 214, 0.45);
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .db-nav-item.active {
+            background: rgba(143, 184, 58, 0.15);
+            color: var(--verde-claro);
+        }
+
+        .db-nav-item:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.04);
+            color: rgba(245, 237, 214, 0.7);
+        }
+
+        .db-content {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .db-stats-row {
+            display: flex;
+            gap: 0.7rem;
+        }
+
+        .db-stat {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 4px;
+            padding: 0.8rem;
+        }
+
+        .db-stat-label {
+            font-size: 0.56rem;
+            color: rgba(245, 237, 214, 0.4);
+            margin-bottom: 0.3rem;
+        }
+
+        .db-stat-val {
+            font-family: \'Playfair Display\', serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--blanco);
+        }
+
+        .db-stat-sub {
+            font-size: 0.56rem;
+            color: var(--verde-claro);
+            margin-top: 0.15rem;
+        }
+
+        .db-charts-row {
+            display: flex;
+            gap: 0.7rem;
+        }
+
+        .db-chart-box {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+            padding: 0.8rem;
+            min-height: 90px;
+        }
+
+        .db-chart-title {
+            font-size: 0.56rem;
+            color: rgba(245, 237, 214, 0.4);
+            margin-bottom: 0.5rem;
+        }
+
+        .sparkline {
+            width: 100%;
+            height: 38px;
+        }
+
+        .mini-map {
+            width: 100%;
+            height: 65px;
+            border-radius: 4px;
+            background: radial-gradient(ellipse at 55% 60%, rgba(92, 138, 30, 0.55) 0%, rgba(45, 80, 22, 0.3) 40%, transparent 70%),
+                linear-gradient(135deg, #1a2e0a 0%, #0a180a 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.58rem;
+            color: rgba(143, 184, 58, 0.6);
+        }
+
+        .db-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .db-action-item {
+            font-size: 0.6rem;
+            color: rgba(245, 237, 214, 0.6);
+            padding: 0.4rem 0.6rem;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 3px;
+        }
+
+        .db-action-date {
+            font-size: 0.52rem;
+            color: rgba(245, 237, 214, 0.3);
+        }
+
+        .pipeline-section {
+            background: rgba(255, 255, 255, 0.005);
+        }
+
+        .pipeline-steps {
+            display: flex;
+            align-items: stretch;
+            max-width: 1100px;
+            margin: 0 auto;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+        }
+
+        .pipe-step {
+            flex: 1;
+            min-width: 155px;
+            background: rgba(14, 18, 8, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-right: none;
+            padding: 1.4rem 1rem;
+            position: relative;
+            transition: background 0.3s;
+        }
+
+        .pipe-step:first-child {
+            border-radius: 6px 0 0 6px;
+        }
+
+        .pipe-step:last-child {
+            border-right: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 0 6px 6px 0;
+        }
+
+        .pipe-step:hover {
+            background: rgba(20, 35, 10, 0.95);
+        }
+
+        .pipe-num {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.62rem;
+            font-weight: 700;
+            color: var(--negro);
+            margin-bottom: 0.8rem;
+        }
+
+        .pipe-step:nth-child(1) .pipe-num {
+            background: #6db33f;
+        }
+
+        .pipe-step:nth-child(2) .pipe-num {
+            background: #7ec840;
+        }
+
+        .pipe-step:nth-child(3) .pipe-num {
+            background: #5c9a30;
+        }
+
+        .pipe-step:nth-child(4) .pipe-num {
+            background: #8fb83a;
+        }
+
+        .pipe-step:nth-child(5) .pipe-num {
+            background: #f4c430;
+        }
+
+        .pipe-step:nth-child(6) .pipe-num {
+            background: #c8e856;
+        }
+
+        .pipe-arrow {
+            position: absolute;
+            right: -11px;
+            top: 1.8rem;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--negro);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.65rem;
+            color: var(--verde-claro);
+            z-index: 2;
+        }
+
+        .pipe-name {
+            font-size: 0.78rem;
+            font-weight: 500;
+            color: var(--blanco);
+            margin-bottom: 0.3rem;
+        }
+
+        .pipe-sub {
+            font-size: 0.63rem;
+            color: rgba(245, 237, 214, 0.5);
+            line-height: 1.55;
+            margin-bottom: 0.8rem;
+        }
+
+        .pipe-mini-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 4px;
+            padding: 0.6rem 0.7rem;
+            font-size: 0.6rem;
+            color: rgba(245, 237, 214, 0.6);
+            line-height: 1.5;
+        }
+
+        .pipe-mini-val {
+            font-family: \'Playfair Display\', serif;
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--amarillo-maiz);
+            margin-top: 0.2rem;
+        }
+
+        .pipe-risk-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            background: rgba(92, 138, 30, 0.2);
+            border: 1px solid rgba(92, 138, 30, 0.4);
+            border-radius: 3px;
+            padding: 0.25rem 0.5rem;
+            font-size: 0.58rem;
+            color: var(--verde-claro);
+            margin-top: 0.4rem;
+        }
+
+        .pipe-dots {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 0.4rem;
+        }
+
+        .pipe-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+        }
+
+        .pd-sec {
+            background: #6db33f;
+        }
+
+        .pd-nor {
+            background: var(--amarillo-maiz);
+        }
+
+        .pd-llu {
+            background: #7BC3E8;
+        }
+
+        .pipeline-result {
+            max-width: 1100px;
+            margin: 1rem auto 0;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(143, 184, 58, 0.2);
+            border-radius: 4px;
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .pr-left {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .pr-check {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: rgba(92, 138, 30, 0.2);
+            border: 1px solid var(--verde-brote);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+        }
+
+        .pr-text {
+            font-size: 0.75rem;
+            color: var(--blanco);
+        }
+
+        .pr-sub {
+            font-size: 0.63rem;
+            color: rgba(245, 237, 214, 0.5);
+        }
+
+        .problema-section {
+            background: rgba(5, 8, 3, 0.7);
+        }
+
+        .problema-inner {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .problema-label {
+            font-size: 0.65rem;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--verde-claro);
+            margin-bottom: 0.5rem;
+        }
+
+        .problema-inner h2 {
+            font-family: \'Playfair Display\', serif;
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--blanco);
+            line-height: 1.2;
+            margin-bottom: 0.7rem;
+        }
+
+        .problema-inner h2 em {
+            font-style: normal;
+            color: var(--verde-claro);
+        }
+
+        .problema-inner>p {
+            font-family: \'Fraunces\', serif;
+            font-weight: 300;
+            font-size: 0.9rem;
+            color: var(--crema-oscura);
+            line-height: 1.65;
+            max-width: 520px;
+            margin-bottom: 2.5rem;
+        }
+
+        .problema-cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.2rem;
+        }
+
+        .prob-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 6px;
+            padding: 1.8rem 1.3rem;
+            text-align: center;
+            transition: border-color 0.3s;
+        }
+
+        .prob-card:hover {
+            border-color: rgba(143, 184, 58, 0.25);
+        }
+
+        .prob-icon {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .prob-name {
+            font-family: \'Playfair Display\', serif;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--blanco);
+            margin-bottom: 0.5rem;
+        }
+
+        .prob-desc {
+            font-size: 0.68rem;
+            color: rgba(245, 237, 214, 0.55);
+            line-height: 1.65;
+        }
+
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .mod-card {
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 6px;
+            padding: 2rem;
+            background: rgba(255, 255, 255, 0.02);
+            transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mod-card::before {
+            content: \'\';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--accent, var(--amarillo-maiz));
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.4s ease;
+        }
+
+        .mod-card:hover {
+            border-color: rgba(244, 196, 48, 0.15);
+            transform: translateY(-4px);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .mod-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .mod-card:nth-child(1) {
+            --accent: var(--verde-claro);
+        }
+
+        .mod-card:nth-child(2) {
+            --accent: var(--amarillo-maiz);
+        }
+
+        .mod-card:nth-child(3) {
+            --accent: var(--tierra-clara);
+        }
+
+        .mod-card:nth-child(4) {
+            --accent: #7BC3E8;
+        }
+
+        .mod-num {
+            font-family: \'Playfair Display\', serif;
+            font-size: 3rem;
+            font-weight: 900;
+            color: rgba(255, 255, 255, 0.04);
+            line-height: 1;
+            position: absolute;
+            top: 1rem;
+            right: 1.5rem;
+        }
+
+        .mod-icon {
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .mod-name {
+            font-family: \'Playfair Display\', serif;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--blanco);
+            margin-bottom: 0.4rem;
+        }
+
+        .mod-type {
+            font-size: 0.6rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--accent, var(--amarillo-maiz));
+            margin-bottom: 0.9rem;
+        }
+
+        .mod-desc {
+            font-size: 0.75rem;
+            line-height: 1.7;
+            color: rgba(245, 237, 214, 0.6);
+            margin-bottom: 1.2rem;
+        }
+
+        .mod-algo {
+            font-size: 0.63rem;
+            padding: 0.25rem 0.55rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 2px;
+            color: rgba(245, 237, 214, 0.5);
+            display: inline-block;
+            margin-bottom: 0.4rem;
+            margin-right: 0.3rem;
+        }
+
+        .mod-metric {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.63rem;
+        }
+
+        .mod-metric-label {
+            color: rgba(245, 237, 214, 0.4);
+        }
+
+        .mod-metric-val {
+            color: var(--accent, var(--amarillo-maiz));
+            font-weight: 500;
+        }
+
+        .metrics-band {
+            padding: 5rem 3rem;
+            background: linear-gradient(135deg, rgba(45, 80, 22, 0.15) 0%, rgba(14, 18, 8, 0) 100%);
+            border-top: 1px solid rgba(255, 255, 255, 0.04);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .metrics-inner {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .metrics-title {
+            text-align: center;
+            font-family: \'Playfair Display\', serif;
+            font-size: 1.7rem;
+            font-weight: 700;
+            color: var(--blanco);
+            margin-bottom: 3rem;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+        }
+
+        .metric-item {
+            text-align: center;
+            padding: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .metric-val {
+            font-family: \'Playfair Display\', serif;
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: var(--amarillo-maiz);
+            line-height: 1;
+        }
+
+        .metric-unit {
+            font-size: 0.72rem;
+            color: var(--verde-claro);
+            margin-top: 0.2rem;
+        }
+
+        .metric-lbl {
+            font-size: 0.63rem;
+            color: rgba(245, 237, 214, 0.4);
+            margin-top: 0.5rem;
+            letter-spacing: 0.07em;
+        }
+
+        .dataset-inner {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .sources-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 1.2rem;
+            margin-top: 3rem;
+        }
+
+        .source-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 6px;
+            padding: 1.5rem 1.2rem;
+            text-align: center;
+            transition: border-color 0.3s;
+        }
+
+        .source-card:hover {
+            border-color: rgba(143, 184, 58, 0.3);
+        }
+
+        .source-logo {
+            font-size: 1.6rem;
+            margin-bottom: 0.7rem;
+        }
+
+        .source-name {
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--blanco);
+            margin-bottom: 0.4rem;
+        }
+
+        .source-desc {
+            font-size: 0.63rem;
+            color: rgba(245, 237, 214, 0.5);
+            line-height: 1.55;
+        }
+
+        .roles-section {
+            background: linear-gradient(135deg, #1A2E0A 0%, #0E1208 100%);
+        }
+
+        .roles-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .role-card {
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: transform 0.3s, border-color 0.3s;
+        }
+
+        .role-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(143, 184, 58, 0.3);
+        }
+
+        .role-img {
+            width: 100%;
+            height: 140px;
+            background: linear-gradient(135deg, #1a3a08 0%, #0a1a04 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+        }
+
+        .role-body {
+            background: rgba(12, 20, 6, 0.95);
+            padding: 1.2rem;
+        }
+
+        .role-badge {
+            font-size: 0.6rem;
+            color: var(--amarillo-maiz);
+            margin-bottom: 0.4rem;
+            letter-spacing: 0.06em;
+        }
+
+        .role-name {
+            font-family: \'Playfair Display\', serif;
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--blanco);
+            margin-bottom: 0.4rem;
+        }
+
+        .role-desc {
+            font-size: 0.68rem;
+            color: rgba(245, 237, 214, 0.55);
+            line-height: 1.6;
+        }
+
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            max-width: 1050px;
+            margin: 0 auto;
+        }
+
+        .price-card {
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 6px;
+            padding: 2rem;
+            background: rgba(255, 255, 255, 0.02);
+            transition: transform 0.3s, box-shadow 0.3s;
+            position: relative;
+        }
+
+        .price-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .price-card.featured {
+            background: rgba(244, 196, 48, 0.07);
+            border-color: rgba(244, 196, 48, 0.35);
+        }
+
+        .price-badge {
+            position: absolute;
+            top: -1px;
+            right: 1.5rem;
+            background: var(--amarillo-maiz);
+            color: var(--negro);
+            font-size: 0.58rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            padding: 0.2rem 0.6rem;
+            border-radius: 0 0 3px 3px;
+            font-weight: 500;
+        }
+
+        .price-tier {
+            font-size: 0.62rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: rgba(245, 237, 214, 0.4);
+            margin-bottom: 0.8rem;
+        }
+
+        .price-user {
+            font-family: \'Playfair Display\', serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--crema);
+        }
+
+        .price-amount {
+            font-family: \'Playfair Display\', serif;
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: var(--amarillo-maiz);
+            line-height: 1;
+            margin: 0.8rem 0 0.2rem;
+        }
+
+        .price-period {
+            font-size: 0.67rem;
+            color: rgba(245, 237, 214, 0.4);
+            margin-bottom: 1.3rem;
+        }
+
+        .price-features {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .price-features li {
+            font-size: 0.7rem;
+            color: rgba(245, 237, 214, 0.6);
+            padding-left: 1rem;
+            position: relative;
+        }
+
+        .price-features li::before {
+            content: \'✓\';
+            position: absolute;
+            left: 0;
+            color: var(--verde-claro);
+        }
+
+        .price-cta {
+            display: block;
+            text-align: center;
+            padding: 0.65rem;
+            border: 1px solid rgba(244, 196, 48, 0.3);
+            border-radius: 2px;
+            font-size: 0.7rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--amarillo-maiz);
+            text-decoration: none;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .price-cta:hover {
+            background: var(--amarillo-maiz);
+            color: var(--negro);
+        }
+
+        .price-card.featured .price-cta {
+            background: var(--amarillo-maiz);
+            color: var(--negro);
+        }
+
+        .price-card.featured .price-cta:hover {
+            background: var(--amarillo-dorado);
+        }
+
+        footer {
+            padding: 3rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .footer-top {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1fr 1fr;
+            gap: 3rem;
+            max-width: 1100px;
+            margin: 0 auto 3rem;
+        }
+
+        .footer-logo-text {
+            font-family: \'Playfair Display\', serif;
+            font-size: 1.1rem;
+            font-weight: 900;
+            color: var(--amarillo-maiz);
+            margin-bottom: 0.8rem;
+        }
+
+        .footer-logo-text span {
+            color: var(--verde-claro);
+        }
+
+        .footer-brand-desc {
+            font-size: 0.7rem;
+            color: rgba(245, 237, 214, 0.4);
+            line-height: 1.7;
+            margin-bottom: 1rem;
+        }
+
+        .footer-socials {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .footer-social {
+            width: 28px;
+            height: 28px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.65rem;
+            color: rgba(245, 237, 214, 0.4);
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+
+        .footer-social:hover {
+            border-color: var(--verde-claro);
+            color: var(--verde-claro);
+        }
+
+        .footer-col-title {
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: var(--blanco);
+            margin-bottom: 1rem;
+        }
+
+        .footer-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .footer-links li a {
+            font-size: 0.67rem;
+            color: rgba(245, 237, 214, 0.4);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .footer-links li a:hover {
+            color: var(--verde-claro);
+        }
+
+        .footer-contact-item {
+            font-size: 0.67rem;
+            color: rgba(245, 237, 214, 0.4);
+            margin-bottom: 0.5rem;
+            line-height: 1.5;
+        }
+
+        .footer-contact-item strong {
+            color: rgba(245, 237, 214, 0.65);
+            display: block;
+            font-size: 0.62rem;
+        }
+
+        .footer-bottom {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .footer-meta {
+            font-size: 0.63rem;
+            color: rgba(245, 237, 214, 0.25);
+        }
+
+        .footer-tags {
+            display: flex;
+            gap: 0.4rem;
+            flex-wrap: wrap;
+        }
+
+        .footer-tag {
+            font-size: 0.58rem;
+            padding: 0.15rem 0.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 2px;
+            color: rgba(245, 237, 214, 0.25);
+        }
+
+        .footer-policy {
+            font-size: 0.62rem;
+            color: rgba(245, 237, 214, 0.25);
+            text-decoration: none;
+        }
+
+        .footer-policy:hover {
+            color: var(--verde-claro);
+        }
+
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero-inner>* {
+            animation: fadeSlideUp 0.7s ease both;
+        }
+
+        .hero-inner>*:nth-child(1) {
+            animation-delay: 0s;
+        }
+
+        .hero-inner>*:nth-child(2) {
+            animation-delay: 0.1s;
+        }
+
+        .hero-inner>*:nth-child(3) {
+            animation-delay: 0.2s;
+        }
+
+        .hero-inner>*:nth-child(4) {
+            animation-delay: 0.3s;
+        }
+
+        .hero-inner>*:nth-child(5) {
+            animation-delay: 0.4s;
+        }
+
+        .hero-inner>*:nth-child(6) {
+            animation-delay: 0.5s;
+        }
+
+        @media (max-width: 1000px) {
+
+            .tech-grid,
+            .ventajas-grid,
+            .modules-grid,
+            .pricing-grid,
+            .roles-grid,
+            .problema-cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .metrics-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .sources-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .pipeline-steps {
+                flex-wrap: wrap;
+            }
+
+            .pipe-step {
+                border-right: 1px solid rgba(255, 255, 255, 0.07);
+                border-radius: 6px;
+                margin-bottom: 0.5rem;
+                min-width: 44%;
+            }
+
+            .pipe-arrow {
+                display: none;
+            }
+
+            .footer-top {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .db-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .db-sidebar {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+        }
+
+        @media (max-width: 700px) {
+            nav {
+                padding: 1rem 1.5rem;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .hero {
+                padding: 6rem 1.5rem 3rem;
+            }
+
+            section {
+                padding: 4rem 1.5rem;
+            }
+
+            .ventajas-band,
+            .metrics-band {
+                padding: 3rem 1.5rem;
+            }
+
+            .tech-grid,
+            .ventajas-grid,
+            .modules-grid,
+            .pricing-grid,
+            .roles-grid,
+            .problema-cards,
+            .sources-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .metrics-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .hero-float-row {
+                flex-direction: column;
+            }
+
+            .hero-metrics-bar {
+                flex-direction: column;
+            }
+
+            .hm-item {
+                border-right: none;
+                border-bottom: 1px solid rgba(244, 196, 48, 0.1);
+            }
+
+            .hm-item:last-child {
+                border-bottom: none;
+            }
+
+            .footer-top {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+
+            .footer-bottom {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <div class="nav-logo">AgroOptiGen<span>-Maíz</span></div>
+        <ul class="nav-links">
+            <li><a href="#tecnologia">Tecnología</a></li>
+            <li><a href="#pipeline">Pipeline IA</a></li>
+            <li><a href="#dashboard">Dashboard</a></li>
+            <li><a href="#resultados">Resultados</a></li>
+            <li><a href="#contacto">Contacto</a></li>
+        </ul>
+        <button class="nav-cta">Comenzar</button>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-grid-bg"></div>
+        <div class="hero-inner">
+            <div class="hero-badge">IA AL SERVICIO DEL CAMPO</div>
+            <h1 class="hero-title">
+                Optimización inteligente<br>
+                de <em>riego y fertilización</em><br>
+                para el cultivo de maíz
+            </h1>
+            <p class="hero-sub">Machine Learning, NLP y Algoritmos Genéticos para maximizar el rendimiento y reducir
+                costos y riesgos.</p>
+            <div class="hero-btns">
+                <a href="#pipeline" class="btn-primary">Ver demostración →</a>
+                <a href="#tecnologia" class="btn-secondary">Explorar tecnología</a>
+            </div>
+            <div class="hero-float-row">
+                <div class="hf-card">
+                    <div class="hf-label">Rendimiento esperado</div>
+                    <div class="hf-val">8.6 <span
+                            style="font-size:0.85rem;font-family:\'DM Mono\',monospace;color:var(--crema-oscura);">ton/ha</span>
+                    </div>
+                    <div class="hf-sub" style="color:var(--verde-claro);">+15% vs. promedio</div>
+                </div>
+                <div class="hf-card">
+                    <div class="hf-label">Riesgo de toxicidad</div>
+                    <div style="font-size:1.1rem;font-weight:600;color:var(--amarillo-maiz);margin:0.3rem 0;">Bajo</div>
+                    <div class="hf-sub" style="color:var(--verde-claro);">🛡 Nivel seguro</div>
+                </div>
+                <div class="hf-card">
+                    <div class="hf-label">Año climático actual</div>
+                    <div style="font-size:1.4rem;margin:0.2rem 0;">🌧</div>
+                    <div style="font-size:1rem;font-weight:600;color:var(--blanco);">Lluvioso</div>
+                    <div class="hf-sub" style="color:var(--crema-oscura);">Cluster detectado</div>
+                </div>
+            </div>
+            <div class="hero-metrics-bar">
+                <div class="hm-item">
+                    <div class="hm-icon">🌱</div>
+                    <div>
+                        <div class="hm-val">+15%</div>
+                        <div class="hm-lbl">Incremento de rendimiento</div>
+                    </div>
+                </div>
+                <div class="hm-item">
+                    <div class="hm-icon">💧</div>
+                    <div>
+                        <div class="hm-val">-10%</div>
+                        <div class="hm-lbl">Desperdicio hídrico</div>
+                    </div>
+                </div>
+                <div class="hm-item">
+                    <div class="hm-icon">🎯</div>
+                    <div>
+                        <div class="hm-val">R²>0.80</div>
+                        <div class="hm-lbl">Precisión predictiva</div>
+                    </div>
+                </div>
+                <div class="hm-item">
+                    <div class="hm-icon">🤖</div>
+                    <div>
+                        <div class="hm-val">F1>0.85</div>
+                        <div class="hm-lbl">Precisión NLP y clasificación</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="tecnologia" class="tech-section">
+        <div class="section-eyebrow">NUESTRAS SOLUCIONES</div>
+        <h2 class="section-title">Tecnología avanzada para<br><em>decisiones</em> inteligentes</h2>
+        <div style="height:2rem;"></div>
+        <div class="tech-grid">
+            <div class="tech-card">
+                <div class="tech-card-icon tc-blue">💧</div>
+                <div class="tech-card-name">Optimización de riego</div>
+                <div class="tech-card-desc">Calcula la cantidad exacta de agua según clima, suelo y etapa del cultivo.
+                </div>
+            </div>
+            <div class="tech-card">
+                <div class="tech-card-icon tc-green">🌿</div>
+                <div class="tech-card-name">Fertilización inteligente</div>
+                <div class="tech-card-desc">Genera planes óptimos de nutrientes balanceando rendimiento y seguridad.
+                </div>
+            </div>
+            <div class="tech-card">
+                <div class="tech-card-icon tc-yellow">📈</div>
+                <div class="tech-card-name">Predicción de rendimiento</div>
+                <div class="tech-card-desc">Modelos de ML predicen la producción con alta precisión.</div>
+            </div>
+            <div class="tech-card">
+                <div class="tech-card-icon tc-purple">💬</div>
+                <div class="tech-card-name">NLP para agricultores</div>
+                <div class="tech-card-desc">El lenguaje natural se convierte en datos útiles para el sistema.</div>
+            </div>
+        </div>
+    </section>
+
+    <div class="ventajas-band" id="resultados">
+        <div class="ventajas-inner">
+            <div class="section-eyebrow">VENTAJAS CLAVE</div>
+            <div
+                style="font-family:\'Playfair Display\',serif;font-size:2rem;font-weight:700;color:var(--blanco);text-align:center;margin-bottom:2.5rem;">
+                <em
+                    style="font-style:normal;color:var(--amarillo-maiz);text-decoration:underline;text-decoration-color:var(--verde-claro);text-underline-offset:4px;">Resultados</em>
+                que transforman tu campo
+            </div>
+            <div class="ventajas-grid">
+                <div class="ventaja-item">
+                    <div class="ventaja-icon">🌱</div>
+                    <div class="ventaja-val">+15%</div>
+                    <div class="ventaja-lbl">Más rendimiento</div>
+                </div>
+                <div class="ventaja-item">
+                    <div class="ventaja-icon">💧</div>
+                    <div class="ventaja-val">-10%</div>
+                    <div class="ventaja-lbl">Menos agua</div>
+                </div>
+                <div class="ventaja-item">
+                    <div class="ventaja-icon">💰</div>
+                    <div class="ventaja-val">-20%</div>
+                    <div class="ventaja-lbl">En costos de insumos</div>
+                </div>
+                <div class="ventaja-item">
+                    <div class="ventaja-icon">🛡</div>
+                    <div class="ventaja-val" style="font-size:1.3rem;">Seguridad</div>
+                    <div class="ventaja-lbl">Menor riesgo de toxicidad</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <section id="dashboard" class="dashboard-section">
+        <div class="dashboard-inner">
+            <div class="dashboard-header">
+                <div class="section-eyebrow" style="text-align:left;">DASHBOARD INTELIGENTE</div>
+                <h2>Todo lo que necesitas,<br>en <em>un solo lugar</em></h2>
+                <p>Monitorea, analiza y toma decisiones con datos en tiempo real.</p>
+                <ul class="dashboard-features">
+                    <li>Monitoreo climático en tiempo real</li>
+                    <li>Predicción de rendimiento</li>
+                    <li>Análisis de suelo y humedad</li>
+                    <li>Historial y comparación de ciclos</li>
+                </ul>
+                <a href="#" class="btn-dashboard">Ver dashboard completo →</a>
+            </div>
+            <div class="db-mockup">
+                <div class="db-top-bar">
+                    <div class="db-brand">AgroOptiGen<span>-Maíz</span></div>
+                    <div style="font-size:0.6rem;color:rgba(245,237,214,0.3);display:flex;gap:1.5rem;">
+                        <span>Parcelas</span><span>Recomendaciones</span><span>Historial</span><span>Reportes</span>
+                    </div>
+                    <div class="db-user">
+                        <div class="db-avatar">JP</div>Juan Pérez
+                    </div>
+                </div>
+                <div class="db-layout">
+                    <div class="db-sidebar">
+                        <div class="db-nav-item active">📊 Dashboard</div>
+                        <div class="db-nav-item">🗺 Parcelas</div>
+                        <div class="db-nav-item">💡 Recomendaciones</div>
+                        <div class="db-nav-item">📜 Historial</div>
+                        <div class="db-nav-item">📄 Reportes</div>
+                        <div class="db-nav-item">⚙ Configuración</div>
+                    </div>
+                    <div class="db-content">
+                        <div class="db-stats-row">
+                            <div class="db-stat">
+                                <div class="db-stat-label">Rendimiento esperado</div>
+                                <div class="db-stat-val">8.6 <span
+                                        style="font-size:0.75rem;font-family:\'DM Mono\',monospace;">ton/ha</span></div>
+                                <div class="db-stat-sub">+15% vs. promedio</div>
+                            </div>
+                            <div class="db-stat">
+                                <div class="db-stat-label">Agua recomendada</div>
+                                <div class="db-stat-val">510 <span
+                                        style="font-size:0.75rem;font-family:\'DM Mono\',monospace;">mm</span></div>
+                                <div class="db-stat-sub">Óptimo</div>
+                            </div>
+                            <div class="db-stat">
+                                <div class="db-stat-label">Riesgo de toxicidad</div>
+                                <div class="db-stat-val" style="font-size:1rem;color:var(--verde-claro);">Bajo</div>
+                                <div class="db-stat-sub">Nivel seguro</div>
+                            </div>
+                        </div>
+                        <div class="db-charts-row">
+                            <div class="db-chart-box" style="flex:2;">
+                                <div class="db-chart-title">Proyección de rendimiento</div>
+                                <svg class="sparkline" viewBox="0 0 200 38" preserveAspectRatio="none">
+                                    <polyline points="0,35 30,27 60,29 90,19 120,17 150,11 180,7 200,5" fill="none"
+                                        stroke="rgba(143,184,58,0.7)" stroke-width="1.8" />
+                                    <polyline points="0,35 30,27 60,29 90,19 120,17 150,11 180,7 200,5 200,38 0,38"
+                                        fill="rgba(143,184,58,0.08)" stroke="none" />
+                                </svg>
+                            </div>
+                            <div class="db-chart-box" style="flex:1.5;">
+                                <div class="db-chart-title">Mapa de humedad del suelo</div>
+                                <div class="mini-map">🗺 Chiapas</div>
+                            </div>
+                            <div class="db-chart-box" style="flex:1;">
+                                <div class="db-chart-title">Próximas acciones</div>
+                                <div class="db-actions">
+                                    <div class="db-action-item">🌿 Aplicar riego <div class="db-action-date">12 Mayo
+                                        </div>
+                                    </div>
+                                    <div class="db-action-item">🧪 Aplicar nitrógeno <div class="db-action-date">15 Mayo
+                                        </div>
+                                    </div>
+                                    <div class="db-action-item">🔍 Monitorear plaga <div class="db-action-date">18 Mayo
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="pipeline" class="pipeline-section">
+        <div class="section-eyebrow">¿CÓMO FUNCIONA?</div>
+        <h2 class="section-title">Pipeline inteligente de <span class="hl">AgroOptiGen-Maíz</span></h2>
+        <p class="section-sub">Un sistema integrado que convierte datos en decisiones agrícolas óptimas.</p>
+        <div class="pipeline-steps">
+            <div class="pipe-step">
+                <div class="pipe-num">1</div>
+                <div class="pipe-arrow">›</div>
+                <div class="pipe-name">NLP</div>
+                <div class="pipe-sub">El agricultor describe su parcela en texto libre.</div>
+                <div class="pipe-mini-card" style="font-size:0.58rem;font-style:italic;color:rgba(245,237,214,0.45);">
+                    "Tengo 3 hectáreas de maíz, tierra negra, 45 días de siembra y esta semana casi no llovió."</div>
+                <div style="margin-top:0.6rem;"><span
+                        style="font-size:0.58rem;background:rgba(92,138,30,0.15);border:1px solid rgba(92,138,30,0.3);border-radius:3px;padding:0.2rem 0.5rem;color:var(--verde-claro);">💬
+                        NLP activo</span></div>
+            </div>
+            <div class="pipe-step">
+                <div class="pipe-num">2</div>
+                <div class="pipe-arrow">›</div>
+                <div class="pipe-name">Extracción de variables</div>
+                <div class="pipe-sub">El sistema entiende y extrae la información clave.</div>
+                <div class="pipe-mini-card">
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.25rem 0.5rem;font-size:0.58rem;">
+                        <span style="color:rgba(245,237,214,0.45);">Área</span><span
+                            style="color:var(--amarillo-maiz);">3 ha</span>
+                        <span style="color:rgba(245,237,214,0.45);">Suelo</span><span
+                            style="color:var(--amarillo-maiz);">Tierra negra</span>
+                        <span style="color:rgba(245,237,214,0.45);">Etapa</span><span
+                            style="color:var(--amarillo-maiz);">Floración</span>
+                        <span style="color:rgba(245,237,214,0.45);">Humedad</span><span
+                            style="color:#e88a30;">Bajo</span>
+                    </div>
+                </div>
+            </div>
+            <div class="pipe-step">
+                <div class="pipe-num">3</div>
+                <div class="pipe-arrow">›</div>
+                <div class="pipe-name">Clustering climático (K-Means)</div>
+                <div class="pipe-sub">Clasifica el año según su comportamiento.</div>
+                <div class="pipe-mini-card">
+                    <div class="pipe-dots">
+                        <div class="pipe-dot pd-sec"></div>
+                        <div class="pipe-dot pd-nor"></div>
+                        <div class="pipe-dot pd-llu"></div>
+                    </div>
+                    <div style="font-size:0.55rem;color:rgba(245,237,214,0.4);">● Seco &nbsp; ● Normal &nbsp; ● Lluvioso
+                    </div>
+                    <div class="pipe-mini-val">Lluvioso</div>
+                </div>
+            </div>
+            <div class="pipe-step">
+                <div class="pipe-num">4</div>
+                <div class="pipe-arrow">›</div>
+                <div class="pipe-name">Predicción ML</div>
+                <div class="pipe-sub">Predice el rendimiento y requerimientos.</div>
+                <div class="pipe-mini-card">
+                    <div style="font-size:0.55rem;color:rgba(245,237,214,0.4);">Rendimiento esperado</div>
+                    <div class="pipe-mini-val">8.6 ton/ha</div>
+                    <div style="font-size:0.55rem;color:rgba(245,237,214,0.4);margin-top:0.4rem;">Agua necesaria</div>
+                    <div style="font-size:0.85rem;color:var(--verde-claro);font-weight:600;">510 mm</div>
+                </div>
+            </div>
+            <div class="pipe-step">
+                <div class="pipe-num">5</div>
+                <div class="pipe-arrow">›</div>
+                <div class="pipe-name">Algoritmo Genético</div>
+                <div class="pipe-sub">Optimiza riego, fertilización y costos.</div>
+                <div class="pipe-mini-card">
+                    <div style="font-size:0.55rem;color:rgba(245,237,214,0.4);">Mejor solución</div>
+                    <div style="font-size:0.75rem;color:var(--amarillo-maiz);margin-top:0.2rem;font-weight:600;">
+                        encontrada ✓</div>
+                    <div style="margin-top:0.4rem;font-size:0.55rem;color:rgba(245,237,214,0.5);">🧬 Gen. 47 / 100</div>
+                </div>
+            </div>
+            <div class="pipe-step">
+                <div class="pipe-num">6</div>
+                <div class="pipe-name">Clasificación SVM</div>
+                <div class="pipe-sub">Evalúa riesgo de toxicidad y seguridad.</div>
+                <div class="pipe-mini-card">
+                    <div style="font-size:0.55rem;color:rgba(245,237,214,0.4);">Riesgo de toxicidad</div>
+                    <div class="pipe-risk-badge">🛡 Bajo — Nivel seguro</div>
+                </div>
+            </div>
+        </div>
+        <div class="pipeline-result">
+            <div class="pr-left">
+                <div class="pr-check">✓</div>
+                <div>
+                    <div class="pr-text">Resultado final</div>
+                    <div class="pr-sub">Plan agrícola óptimo y seguro, listo para implementar.</div>
+                </div>
+            </div>
+            <a href="#" class="btn-primary" style="white-space:nowrap;">Ver plan recomendado →</a>
+        </div>
+    </section>
+
+    <section class="problema-section">
+        <div class="problema-inner">
+            <div class="problema-label">EL PROBLEMA</div>
+            <h2>Los desafíos de la <em>agricultura actual</em></h2>
+            <p>Decisiones basadas en experiencia y no en datos generan pérdidas y riesgos innecesarios.</p>
+            <div class="problema-cards">
+                <div class="prob-card">
+                    <div class="prob-icon">🌩</div>
+                    <div class="prob-name">Clima impredecible</div>
+                    <div class="prob-desc">Sequías y lluvias extremas afectan el rendimiento.</div>
+                </div>
+                <div class="prob-card">
+                    <div class="prob-icon">💧</div>
+                    <div class="prob-name">Desperdicio de agua</div>
+                    <div class="prob-desc">Riego ineficiente aumenta costos y reduce recursos.</div>
+                </div>
+                <div class="prob-card">
+                    <div class="prob-icon">🌿</div>
+                    <div class="prob-name">Fertilización incorrecta</div>
+                    <div class="prob-desc">Exceso o defecto impacta la producción y el suelo.</div>
+                </div>
+                <div class="prob-card">
+                    <div class="prob-icon">💸</div>
+                    <div class="prob-name">Pérdidas económicas</div>
+                    <div class="prob-desc">Bajos rendimientos y altos costos generan ganancias negativas.</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="modulos" class="modules-section">
+        <div class="section-eyebrow">Minería de Datos</div>
+        <h2 class="section-title">Cuatro módulos de Machine Learning</h2>
+        <p class="section-sub">Cada módulo tiene un pipeline definido, métricas de evaluación concretas y se integra al
+            algoritmo genético central.</p>
+        <div class="modules-grid">
+            <div class="mod-card">
+                <div class="mod-num">01</div>
+                <div class="mod-icon">🌾</div>
+                <div class="mod-name">Predicción de Rendimiento</div>
+                <div class="mod-type">Regresión supervisada</div>
+                <p class="mod-desc">Predice el rendimiento esperado en ton/ha a partir de condiciones climáticas, tipo
+                    de suelo y parámetros de fertilización. Se comparan cuatro algoritmos y se selecciona el de menor
+                    RMSE.</p>
+                <div><span class="mod-algo">Regresión Lineal</span><span class="mod-algo">Árbol de Decisión</span><span
+                        class="mod-algo">Random Forest</span><span class="mod-algo">XGBoost</span></div>
+                <div class="mod-metric"><span class="mod-metric-label">Meta mínima</span><span class="mod-metric-val">R²
+                        > 0.80</span></div>
+            </div>
+            <div class="mod-card">
+                <div class="mod-num">02</div>
+                <div class="mod-icon">🗓️</div>
+                <div class="mod-name">Clustering de Años Agrícolas</div>
+                <div class="mod-type">Aprendizaje no supervisado</div>
+                <p class="mod-desc">Clasifica cada año agrícola 2000–2024 en un perfil climático. El AG ajusta sus
+                    parámetros dinámicamente según el tipo de año actual: seco, normal o lluvioso en Chiapas.</p>
+                <div><span class="mod-algo">K-Means</span><span class="mod-algo">Análisis de silueta</span><span
+                        class="mod-algo">PCA 2D</span></div>
+                <div class="mod-metric"><span class="mod-metric-label">Coeficiente silueta</span><span
+                        class="mod-metric-val">> 0.50</span></div>
+            </div>
+            <div class="mod-card">
+                <div class="mod-num">03</div>
+                <div class="mod-icon">⚠️</div>
+                <div class="mod-name">Clasificación de Riesgo</div>
+                <div class="mod-type">Clasificación supervisada</div>
+                <p class="mod-desc">Clasifica cada plan de fertilización generado por el AG según su nivel de riesgo de
+                    toxicidad. Los planes con riesgo Alto reciben penalización en la función fitness del AG.</p>
+                <div><span class="mod-algo">SVM kernel RBF</span><span class="mod-algo">Decision Tree</span><span
+                        class="mod-algo">Reg. Logística</span></div>
+                <div class="mod-metric"><span class="mod-metric-label">F1 clase Alto</span><span
+                        class="mod-metric-val">> 0.85</span></div>
+            </div>
+            <div class="mod-card">
+                <div class="mod-num">04</div>
+                <div class="mod-icon">💬</div>
+                <div class="mod-name">NLP: Extracción de Variables</div>
+                <div class="mod-type">Named Entity Recognition</div>
+                <p class="mod-desc">Permite al agricultor describir su parcela en texto libre. El sistema extrae
+                    variables agronómicas automáticamente: área, tipo de suelo, etapa fenológica y condición hídrica.
+                </p>
+                <div><span class="mod-algo">spaCy NER</span><span class="mod-algo">es_core_news_sm</span><span
+                        class="mod-algo">Fine-tuning</span></div>
+                <div class="mod-metric"><span class="mod-metric-label">F1 entidades críticas</span><span
+                        class="mod-metric-val">> 0.85</span></div>
+            </div>
+        </div>
+    </section>
+
+    <div class="metrics-band">
+        <div class="metrics-inner">
+            <div class="metrics-title">Metas de evaluación global</div>
+            <div class="metrics-grid">
+                <div class="metric-item">
+                    <div class="metric-val">700</div>
+                    <div class="metric-unit">registros</div>
+                    <div class="metric-lbl">Dataset SIAP + CONAGUA</div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-val">+15%</div>
+                    <div class="metric-unit">rendimiento</div>
+                    <div class="metric-lbl">vs. método tradicional</div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-val">k=5</div>
+                    <div class="metric-unit">folds</div>
+                    <div class="metric-lbl">Validación cruzada</div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-val">200</div>
+                    <div class="metric-unit">ejemplos NER</div>
+                    <div class="metric-lbl">Fine-tuning spaCy</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <section id="datos" class="dataset-section">
+        <div class="dataset-inner">
+            <div class="section-eyebrow">DATOS QUE NOS RESPALDAN</div>
+            <h2 class="section-title">Entrenado con datos reales de <span class="hl">Chiapas</span><br>2000 – 2024</h2>
+            <div class="sources-grid">
+                <div class="source-card">
+                    <div class="source-logo">🌾</div>
+                    <div class="source-name">SIAP</div>
+                    <div class="source-desc">Producción y rendimiento agrícola</div>
+                </div>
+                <div class="source-card">
+                    <div class="source-logo">🌧</div>
+                    <div class="source-name">CONAGUA</div>
+                    <div class="source-desc">Datos climáticos históricos</div>
+                </div>
+                <div class="source-card">
+                    <div class="source-logo">🔬</div>
+                    <div class="source-name">INIFAP</div>
+                    <div class="source-desc">Curvas de absorción y requerimientos</div>
+                </div>
+                <div class="source-card">
+                    <div class="source-logo">📊</div>
+                    <div class="source-name">INEGI</div>
+                    <div class="source-desc">Información agropecuaria</div>
+                </div>
+                <div class="source-card">
+                    <div class="source-logo">🌍</div>
+                    <div class="source-name">FAO</div>
+                    <div class="source-desc">Guías técnicas internacionales</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="usuarios" class="roles-section">
+        <div class="section-eyebrow">PARA QUIÉN ES</div>
+        <h2 class="section-title">Diseñado para cada rol del <span class="hl">ecosistema agrícola</span></h2>
+        <div style="height:2rem;"></div>
+        <div class="roles-grid">
+            <div class="role-card">
+                <div class="role-img">🧑‍🌾</div>
+                <div class="role-body">
+                    <div class="role-badge">👤 Agricultor</div>
+                    <div class="role-name">Agricultor</div>
+                    <div class="role-desc">Planes fáciles de entender y aplicar en tu parcela.</div>
+                </div>
+            </div>
+            <div class="role-card">
+                <div class="role-img">👨‍🔬</div>
+                <div class="role-body">
+                    <div class="role-badge">👤 Técnico</div>
+                    <div class="role-name">Técnico Agrónomo</div>
+                    <div class="role-desc">Ajusta y valida planes para múltiples parcelas.</div>
+                </div>
+            </div>
+            <div class="role-card">
+                <div class="role-img">📊</div>
+                <div class="role-body">
+                    <div class="role-badge">👤 Coordinador</div>
+                    <div class="role-name">Coordinador de Ejido</div>
+                    <div class="role-desc">Dashboards grupales y comparativas entre socios.</div>
+                </div>
+            </div>
+            <div class="role-card">
+                <div class="role-img">🔒</div>
+                <div class="role-body">
+                    <div class="role-badge">👤 Administrador</div>
+                    <div class="role-name">Administrador</div>
+                    <div class="role-desc">Gestiona usuarios, datos y configuración del sistema.</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="precios" class="pricing-section">
+        <div class="section-eyebrow">Modelo de negocio</div>
+        <h2 class="section-title">Planes accesibles para cada escala</h2>
+        <p class="section-sub">Una mala decisión de fertilización en 2 ha puede representar pérdidas de $3,000–$8,000
+            MXN. El nivel Pro se paga en el primer ciclo agrícola.</p>
+        <div class="pricing-grid">
+            <div class="price-card">
+                <div class="price-tier">Nivel 1</div>
+                <div class="price-user">Agricultor individual</div>
+                <div class="price-amount">$0</div>
+                <div class="price-period">Gratuito</div>
+                <ul class="price-features">
+                    <li>Hasta 2 parcelas</li>
+                    <li>1 optimización por ciclo agrícola</li>
+                    <li>Acceso al sistema NLP</li>
+                </ul>
+                <a class="price-cta">Empezar gratis</a>
+            </div>
+            <div class="price-card featured">
+                <div class="price-badge">Más popular</div>
+                <div class="price-tier">Nivel 2</div>
+                <div class="price-user">Agricultor avanzado</div>
+                <div class="price-amount">$199</div>
+                <div class="price-period">MXN por ciclo agrícola</div>
+                <ul class="price-features">
+                    <li>Parcelas ilimitadas</li>
+                    <li>Historial completo de ciclos</li>
+                    <li>Reportes para crédito FIRA/FND</li>
+                    <li>Todas las optimizaciones</li>
+                </ul>
+                <a class="price-cta">Suscribirse</a>
+            </div>
+            <div class="price-card">
+                <div class="price-tier">Nivel 3</div>
+                <div class="price-user">Técnico Agrónomo</div>
+                <div class="price-amount">$499</div>
+                <div class="price-period">MXN por mes</div>
+                <ul class="price-features">
+                    <li>Supervisión de 20 parcelas</li>
+                    <li>Ajuste de parámetros del AG</li>
+                    <li>Dashboard técnico completo</li>
+                    <li>Acceso prioritario</li>
+                </ul>
+                <a class="price-cta">Contratar</a>
+            </div>
+            <div class="price-card">
+                <div class="price-tier">Nivel 4</div>
+                <div class="price-user">Cooperativas / Ejidos</div>
+                <div class="price-amount">—</div>
+                <div class="price-period">Licencia anual institucional</div>
+                <ul class="price-features">
+                    <li>Todos los socios cubiertos</li>
+                    <li>Coordinador con vista grupal</li>
+                    <li>Reportes institucionales</li>
+                    <li>Soporte dedicado</li>
+                </ul>
+                <a class="price-cta">Contactar</a>
+            </div>
+        </div>
+    </section>
+
+    <footer id="contacto">
+        <div class="footer-top">
+            <div>
+                <div class="footer-logo-text">AgroOptiGen<span>-Maíz</span></div>
+                <p class="footer-brand-desc">Inteligencia artificial al servicio de la agricultura sostenible.</p>
+                <div class="footer-socials">
+                    <div class="footer-social">𝕏</div>
+                    <div class="footer-social">gh</div>
+                    <div class="footer-social">in</div>
+                </div>
+            </div>
+            <div>
+                <div class="footer-col-title">Navegación</div>
+                <ul class="footer-links">
+                    <li><a href="#">Inicio</a></li>
+                    <li><a href="#tecnologia">Tecnología</a></li>
+                    <li><a href="#pipeline">Pipeline IA</a></li>
+                    <li><a href="#dashboard">Dashboard</a></li>
+                    <li><a href="#resultados">Resultados</a></li>
+                    <li><a href="#contacto">Contacto</a></li>
+                </ul>
+            </div>
+            <div>
+                <div class="footer-col-title">Tecnologías</div>
+                <ul class="footer-links">
+                    <li><a href="#">Machine Learning</a></li>
+                    <li><a href="#">NLP (spaCy)</a></li>
+                    <li><a href="#">Algoritmos Genéticos</a></li>
+                    <li><a href="#">Random Forest</a></li>
+                    <li><a href="#">K-Means</a></li>
+                    <li><a href="#">SVM</a></li>
+                    <li><a href="#">XGBoost</a></li>
+                </ul>
+            </div>
+            <div>
+                <div class="footer-col-title">Contacto</div>
+                <div class="footer-contact-item"><strong>Email</strong>info@agrooptigen.mx</div>
+                <div class="footer-contact-item"><strong>Ubicación</strong>Tuxtla Gutiérrez, Chiapas · México</div>
+                <div class="footer-contact-item" style="margin-top:1rem;">Proyecto desarrollado por estudiantes de 9°
+                    cuatrimestre.</div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="footer-meta">© 2026 AgroOptiGen-Maíz. Todos los derechos reservados.</div>
+            <div class="footer-tags">
+                <span class="footer-tag">SIAP</span>
+                <span class="footer-tag">CONAGUA</span>
+                <span class="footer-tag">INIFAP</span>
+                <span class="footer-tag">scikit-learn</span>
+                <span class="footer-tag">spaCy</span>
+                <span class="footer-tag">SOA</span>
+            </div>
+            <a href="#" class="footer-policy">Política de privacidad</a>
+        </div>
+    </footer>
+
+</body>
+
+</html>
